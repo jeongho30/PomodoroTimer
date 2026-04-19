@@ -1,0 +1,192 @@
+/* 1. 색상 변수 설정 */
+:root {
+    --bg-color: #000000;
+    --work-color: #2ecc71;  /* 집중 시간 (녹색) */
+    --break-color: #95a5a6; /* 휴식 시간 (회색) */
+    --text-color: #ffffff;
+    --sub-text-color: #888888;
+    --circle-bg: #1a1a1a;   /* 배경 원 색상 */
+}
+
+/* 2. 기본 레이아웃 및 리셋 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    overflow: hidden;
+}
+
+.container {
+    width: 100%;
+    max-width: 500px;
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+}
+
+/* 3. 타이머 SVG 영역 */
+.timer-section {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
+.timer-wrapper {
+    position: relative;
+    width: min(70vw, 350px);
+    height: min(70vw, 350px);
+    /* 파이 형태가 넘치지 않도록 깔끔하게 잘라줍니다 */
+    border-radius: 50%;
+    overflow: hidden; 
+}
+
+.timer-svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg); /* 12시 방향에서 시작하도록 회전 */
+}
+
+/* [핵심] 배경 원: 화면을 꽉 채우는 면적(fill) */
+.bg-circle {
+    fill: var(--circle-bg);
+    stroke: none;
+}
+
+/* [핵심] 진행 파이: 두꺼운 선(stroke-width)으로 꽉 찬 원형 구현 */
+.progress-circle {
+    fill: none;
+    stroke: var(--work-color);
+    /* 반지름(r=25)의 2배 두께를 주어 안팎으로 25씩 뻗어나가 꽉 채움 */
+    stroke-width: 50; 
+    /* r=25 기준 둘레: 2 * Math.PI * 25 ≈ 157.08 */
+    stroke-dasharray: 157.08;
+    stroke-dashoffset: 0; /* 처음에는 꽉 찬 상태 */
+    transition: stroke-dashoffset 0.1s linear, stroke 0.3s ease;
+}
+
+/* 4. 중앙 텍스트 영역 */
+.time-display {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: min(12vw, 4rem);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums; /* 숫자 폭 고정 */
+    /* 글자가 파이 차트 위에서도 잘 보이도록 약간의 그림자 추가 */
+    text-shadow: 0 2px 4px rgba(0,0,0,0.5); 
+}
+
+.status-text {
+    position: absolute;
+    top: 68%;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.9rem;
+    letter-spacing: 0.2rem;
+    color: rgba(255, 255, 255, 0.7);
+    text-transform: uppercase;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+}
+
+/* 5. 설정 및 입력창 영역 */
+.input-group {
+    display: flex;
+    gap: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.input-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.input-item label {
+    font-size: 0.75rem;
+    color: var(--sub-text-color);
+}
+
+.input-item input {
+    background: transparent;
+    border: 1px solid #333;
+    color: white;
+    padding: 0.5rem;
+    width: 60px;
+    text-align: center;
+    border-radius: 4px;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.input-item input:focus {
+    border-color: var(--work-color);
+}
+
+.input-item span {
+    font-size: 0.7rem;
+    color: #555;
+}
+
+/* [핵심] Number Input 화살표(Spinner) 제거 */
+/* Chrome, Safari, Edge, Opera */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+/* Firefox */
+input[type="number"] {
+    -moz-appearance: textfield;
+}
+
+/* 6. 버튼 영역 */
+.controls-section {
+    display: flex;
+    gap: 1rem;
+}
+
+.btn {
+    padding: 0.8rem 2rem;
+    border: none;
+    border-radius: 30px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 1rem;
+    min-width: 120px; /* PAUSE/RESUME 등 글자가 바뀔 때 버튼 크기 유지 */
+}
+
+.btn.primary {
+    background-color: var(--work-color);
+    color: black;
+}
+
+.btn.secondary {
+    background-color: transparent;
+    border: 1px solid #333;
+    color: white;
+}
+
+.btn:hover {
+    transform: scale(1.05);
+    opacity: 0.9;
+}
+
+.btn:active {
+    transform: scale(0.95);
+}
